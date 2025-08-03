@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Internship Tracker - Akrika Technologies</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Login Form Styles */
+        .login-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .login-form {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-form h2 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .success-message {
+            background: #e8f5e8;
+            color: #2e7d2e;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        /* Main App Styles */
+        .main-app {
+            display: none;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .user-info {
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            border: 2px solid transparent;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.9);
+            color: #667eea;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 100%);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-overdue {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .search-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-filters input,
+        .search-filters select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                justify-content: center;
+            }
+            
+            .tab-btn {
+                flex: 1;
+                text-align: center;
+            }
+
+            .search-filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .message-templates {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .template-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .template-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 10000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+        }
+
+        .notification.info {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+        }
+
+        /* Certificate Template Styles */
+        #certificate-template-modal .modal-content {
+            max-width: 500px;
+        }
+
+        #certificate-template-modal h2 {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        #certificate-preview {
+            padding: 24px 0;
+        }
+
+        #certificate-preview div {
+            border: 2px solid #764ba2;
+            border-radius: 16px;
+            padding: 32px;
+            background: #fff;
+            box-shadow: 0 4px 24px rgba(102,126,234,0.08);
+        }
+
+        #certificate-preview h3 {
+            color: #764ba2;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        #certificate-preview h4 {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        #certificate-preview p {
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        #certificate-preview p b {
+            font-weight: bold;
+        }
+
+        #certificate-preview div:last-child {
+            margin-top: 40px;
+            text-align: right;
+        }
+
+        #certificate-preview div:last-child span {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* Certificate PDF Styles */
+        .certificate-card {
+            border: 3px solid #764ba2;
+            border-radius: 20px;
+            padding: 40px 32px;
+            background: linear-gradient(135deg, #f8f8fa 0%, #e9e6f7 100%);
+            box-shadow: 0 8px 32px rgba(102,126,234,0.12);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .certificate-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+        .certificate-header h3 {
+            color: #764ba2;
+            font-size: 2rem;
+            margin: 0;
+        }
+        .certificate-card h4 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 24px;
+            font-size: 1.3rem;
+        }
+        .certificate-card p {
+            font-size: 1.1rem;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+        .certificate-details {
+            display: flex;
+            justify-content: space-around;
+            margin: 18px 0 28px 0;
+            font-size: 1rem;
+        }
+        .certificate-details div {
+            background: #f3f0fa;
+            padding: 8px 14px;
+            border-radius: 8px;
+            margin: 0 4px;
+        }
+        .certificate-footer {
+            margin-top: 32px;
+            font-style: italic;
+            font-size: 1rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Form -->
+    <div id="login-container" class="login-container">
+        <form id="login-form" class="login-form">
+            <img src="akrikalogo.jpg" alt="Akrika Technologies Logo" style="height:100px;">
+            <h2>Akrika Technologies</h2>
+            <p>Internship Management System</p>
+            <div id="login-error" class="error-message"></div>
+            <div class="form-group">
+                <label for="username">Username or Email</label>
+                <input type="text" id="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required>
+            </div>
+            <button type="submit" class="btn">
+                <span id="login-btn-text">Sign In</span>
+                <span id="login-loading" class="loading" style="display: none;"></span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Main Application -->
+    <div id="main-app" class="main-app">
+        <div class="container">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <img src="akrikalogo.jpg" alt="Akrika Technologies Logo" style="height:100px;">
+                    <h1>🚀 Akrika Technologies - Internship Tracker</h1>
+                </div>
+                <div class="user-info">
+                    <span id="user-name">Welcome, User</span>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs">
+                <button class="tab-btn active" onclick="showTab('dashboard')">📊 Dashboard</button>
+                <button class="tab-btn" onclick="showTab('registration')">📝 Registration</button>
+                <button class="tab-btn" onclick="showTab('interns')">👥 Manage Interns</button>
+                <button class="tab-btn" onclick="showTab('tasks')">✅ Task Tracking</button>
+                <button class="tab-btn" onclick="showTab('certificates')">🏆 Certificates</button>
+                <button class="tab-btn" onclick="showTab('messaging')">💬 Messaging</button>
+                <button class="tab-btn" onclick="showTab('analytics')">📈 Analytics</button>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <h2>📊 Dashboard Overview</h2>
+                <br>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-interns">0</div>
+                        <div class="stat-label">Total Interns</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="active-interns">0</div>
+                        <div class="stat-label">Active Interns</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="completed-tasks">0</div>
+                        <div class="stat-label">Tasks Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="certificates-issued">0</div>
+                        <div class="stat-label">Certificates Issued</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registration Tab -->
+            <div id="registration" class="tab-content">
+                <h2>📝 Intern Registration</h2>
+                <form id="registration-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fullName">Full Name *</label>
+                            <input type="text" id="fullName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" id="email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone">Phone Number *</label>
+                            <input type="tel" id="phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="university">University/College</label>
+                            <input type="text" id="university">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="department">Department *</label>
+                            <select id="department" required>
+                                <option value="">Select Department</option>
+                                <option value="web-development">Web Development</option>
+                                <option value="mobile-development">Mobile Development</option>
+                                <option value="data-science">Data Science</option>
+                                <option value="ui-ux">UI/UX Design</option>
+                                <option value="digital-marketing">Digital Marketing</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="internshipLevel">Internship Level</label>
+                            <select id="internshipLevel">
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="skills">Skills (comma separated)</label>
+                        <textarea id="skills" rows="3" placeholder="JavaScript, HTML, CSS, React, Node.js..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="expectations">Expectations from Internship</label>
+                        <textarea id="expectations" rows="4"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <span id="register-btn-text">🚀 Register Intern</span>
+                        <span id="register-loading" class="loading" style="display: none;"></span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Interns Tab -->
+            <div id="interns" class="tab-content">
+                <h2>👥 Manage Interns</h2>
+                
+                <div class="search-filters">
+                    <input type="text" id="intern-search" placeholder="Search interns..." style="width: 250px;">
+                    <select id="intern-department-filter">
+                        <option value="">All Departments</option>
+                        <option value="web-development">Web Development</option>
+                        <option value="mobile-development">Mobile Development</option>
+                        <option value="data-science">Data Science</option>
+                        <option value="ui-ux">UI/UX Design</option>
+                        <option value="digital-marketing">Digital Marketing</option>
+                    </select>
+                    <select id="intern-status-filter">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="pending">Pending</option>
+                        <option value="completed">Completed</option>
+                        <option value="suspended">Suspended</option>
+                    </select>
+                    <button class="btn" onclick="showModal('add-intern-modal')">➕ Add New Intern</button>
+                    <button class="btn btn-secondary" onclick="refreshInterns()">🔄 Refresh</button>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Level</th>
+                                <th>Progress</th>
+                                <th>Status</th>
+                                <th>Join Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="interns-table">
+                            <tr>
+                                <td colspan="8" style="text-align:center;padding:40px;color:#aaa;">
+                                    <div class="loading"></div> Loading interns...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="interns-pagination" class="pagination"></div>
+            </div>
+
+            <!-- Tasks Tab -->
+            <div id="tasks" class="tab-content">
+                <h2>✅ Task Tracking</h2>
+                
+                <div class="search-filters">
+                    <select id="task-status-filter">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="overdue">Overdue</option>
+                    </select>
+                    <select id="task-department-filter">
+                        <option value="">All Departments</option>
+                        <option value="web-development">Web Development</option>
+                        <option value="mobile-development">Mobile Development</option>
+                        <option value="data-science">Data Science</option>
+                        <option value="ui-ux">UI/UX Design</option>
+                        <option value="digital-marketing">Digital Marketing</option>
+                    </select>
+                    <button class="btn" onclick="showModal('add-task-modal')">➕ Create New Task</button>
+                    <button class="btn btn-secondary" onclick="refreshTasks()">🔄 Refresh</button>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Task Name</th>
+                                <th>Assigned To</th>
+                                <th>Department</th>
+                                <th>Due Date</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tasks-table">
+                            <tr>
+                                <td colspan="7" style="text-align:center;padding:40px;color:#aaa;">
+                                    <div class="loading"></div> Loading tasks...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="tasks-pagination" class="pagination"></div>
+            </div>
+
+            <!-- Certificates Tab -->
+            <div id="certificates" class="tab-content">
+                <h2>🏆 Certificate Management</h2>
+                
+                <div class="search-filters">
+                    <select id="cert-intern-select">
+                        <option value="">Select Intern</option>
+                    </select>
+                    <select id="cert-type-select">
+                        <option value="completion">Course Completion</option>
+                        <option value="excellence">Excellence Award</option>
+                        <option value="participation">Participation</option>
+                        <option value="project">Project Completion</option>
+                    </select>
+                    <button class="btn" onclick="generateCertificate()">🎓 Generate Certificate</button>
+                    <button class="btn btn-secondary" onclick="refreshCertificates()">🔄 Refresh</button>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Intern Name</th>
+                                <th>Certificate Type</th>
+                                <th>Issue Date</th>
+                                <th>Certificate ID</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="certificates-table">
+                            <tr>
+                                <td colspan="6" style="text-align:center;padding:40px;color:#aaa;">
+                                    <div class="loading"></div> Loading certificates...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Messaging Tab -->
+            <div id="messaging" class="tab-content">
+                <h2>💬 Communication Hub</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="msg-recipients">Select Recipients</label>
+                        <select id="msg-recipients" multiple style="height: 100px;">
+                            <option value="all">All Interns</option>
+                            <option value="web-development">Web Development Department</option>
+                            <option value="mobile-development">Mobile Development Department</option>
+                            <option value="data-science">Data Science Department</option>
+                            <option value="ui-ux">UI/UX Department</option>
+                            <option value="digital-marketing">Digital Marketing Department</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="msg-type">Message Type</label>
+                        <select id="msg-type">
+                            <option value="email">📧 Email</option>
+                            <option value="whatsapp">📱 WhatsApp</option>
+                            <option value="both">📧📱 Both</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="msg-subject">Subject</label>
+                    <input type="text" id="msg-subject" placeholder="Enter message subject">
+                </div>
+                
+                <div class="form-group">
+                    <label for="msg-content">Message Content</label>
+                    <textarea id="msg-content" placeholder="Type your message here..." rows="6"></textarea>
+                </div>
+                
+                <div class="search-filters">
+                    <button class="btn" onclick="sendMessage()">📤 Send Message</button>
+                    <button class="btn btn-secondary" onclick="saveMessageDraft()">💾 Save Draft</button>
+                    <button class="btn btn-secondary" onclick="loadTemplate()">📋 Use Template</button>
+                </div>
+                
+                <h3>📨 Message Templates</h3>
+                <div class="message-templates">
+                    <div class="template-card">
+                        <h4>Welcome Message</h4>
+                        <p>Welcome new interns to Akrika Technologies</p>
+                        <button class="btn btn-secondary" style="padding: 8px 15px; margin-top: 10px;" onclick="useTemplate('welcome')">Use Template</button>
+                    </div>
+                    <div class="template-card">
+                        <h4>Task Assignment</h4>
+                        <p>Notify interns about new task assignments</p>
+                        <button class="btn btn-secondary" style="padding: 8px 15px; margin-top: 10px;" onclick="useTemplate('task')">Use Template</button>
+                    </div>
+                    <div class="template-card">
+                        <h4>Certificate Ready</h4>
+                        <p>Inform interns their certificates are ready</p>
+                        <button class="btn btn-secondary" style="padding: 8px 15px; margin-top: 10px;" onclick="useTemplate('certificate')">Use Template</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analytics" class="tab-content">
+                <h2>📈 Analytics & Reports</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="completion-rate">0%</div>
+                        <div class="stat-label">Completion Rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="avg-performance">0</div>
+                        <div class="stat-label">Avg. Performance Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="avg-duration">0</div>
+                        <div class="stat-label">Days Avg. Duration</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="satisfaction-rate">0%</div>
+                        <div class="stat-label">Satisfaction Rate</div>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px;">
+                    <div style="background: white; padding: 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                        <h3>📊 Department Performance</h3>
+                        <div id="department-chart" style="height: 200px; display: flex; align-items: end; gap: 10px; padding: 20px 0;">
+                            <!-- Department chart will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div style="background: white; padding: 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                        <h3>📅 Monthly Progress</h3>
+                        <div id="monthly-chart" style="height: 200px; display: flex; align-items: end; gap: 5px; padding: 20px 0;">
+                            <!-- Monthly chart will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h3>📋 Generate Reports</h3>
+                    <div style="display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap;">
+                        <button class="btn" onclick="generateReport('performance')">📊 Performance Report</button>
+                        <button class="btn btn-secondary" onclick="generateReport('progress')">📈 Progress Report</button>
+                        <button class="btn btn-secondary" onclick="generateReport('tasks')">🎯 Task Completion Report</button>
+                        <button class="btn btn-secondary" onclick="generateReport('communication')">📧 Communication Log</button>
+                        <button class="btn btn-success" onclick="exportAllData()">📥 Export All Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Intern Modal -->
+    <div id="add-intern-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="hideModal('add-intern-modal')">×</button>
+            <h3>Add New Intern</h3>
+            <form id="add-intern-form">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone *</label>
+                    <input type="tel" name="phone" required>
+                </div>
+                <div class="form-group">
+                    <label>University/College</label>
+                    <input type="text" name="university">
+                </div>
+                <div class="form-group">
+                    <label>Department *</label>
+                    <select name="department" required>
+                        <option value="">Select Department</option>
+                        <option value="web-development">Web Development</option>
+                        <option value="mobile-development">Mobile Development</option>
+                        <option value="data-science">Data Science</option>
+                        <option value="ui-ux">UI/UX Design</option>
+                        <option value="digital-marketing">Digital Marketing</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Level</label>
+                    <select name="level">
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Add Intern</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="add-task-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="hideModal('add-task-modal')">×</button>
+            <h3>Create New Task</h3>
+            <form id="add-task-form">
+                <div class="form-group">
+                    <label>Task Title *</label>
+                    <input type="text" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Assign To *</label>
+                    <select name="assignedTo" id="task-assign-select" required>
+                        <option value="">Select Intern</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" name="dueDate">
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select name="priority">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Create Task</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Intern Modal -->
+    <div id="edit-intern-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="hideModal('edit-intern-modal')">×</button>
+            <h3>Edit Intern</h3>
+            <form id="edit-intern-form">
+                <input type="hidden" name="internId">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone *</label>
+                    <input type="tel" name="phone" required>
+                </div>
+                <div class="form-group">
+                    <label>University/College</label>
+                    <input type="text" name="university">
+                </div>
+                <div class="form-group">
+                    <label>Department *</label>
+                    <select name="department" required>
+                        <option value="">Select Department</option>
+                        <option value="web-development">Web Development</option>
+                        <option value="mobile-development">Mobile Development</option>
+                        <option value="data-science">Data Science</option>
+                        <option value="ui-ux">UI/UX Design</option>
+                        <option value="digital-marketing">Digital Marketing</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Level</label>
+                    <select name="level">
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="active">Active</option>
+                        <option value="pending">Pending</option>
+                        <option value="completed">Completed</option>
+                        <option value="suspended">Suspended</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Skills (comma separated)</label>
+                    <textarea name="skills" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn">Update Intern</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Certificate Template Modal -->
+    <div id="certificate-template-modal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width:600px;">
+            <span class="close" onclick="hideModal('certificate-template-modal')">&times;</span>
+            <h2 style="text-align:center;">Certificate of Completion</h2>
+            <div id="certificate-preview" style="padding:24px 0;">
+                <div class="certificate-card">
+                    <div class="certificate-header">
+                        <img src="akrikalogo.jpg" alt="Akrika Technologies Logo" style="height:60px;">
+                        <h3>Akrika Technologies</h3>
+                    </div>
+                    <h4>Internship Certificate</h4>
+                    <p>
+                        This is to certify that <b id="cert-name">[Intern Name]</b> has successfully completed the <b id="cert-type">[Internship Type]</b> internship program in the <b id="cert-dept">[Department]</b> department.
+                    </p>
+                    <div class="certificate-details">
+                        <div><b>Certificate ID:</b> <span id="cert-id">[Certificate ID]</span></div>
+                        <div><b>Issue Date:</b> <span id="cert-date">[Issue Date]</span></div>
+                        <div><b>Status:</b> <span id="cert-status">[Status]</span></div>
+                    </div>
+                    <p class="certificate-footer">
+                        We appreciate your dedication, hard work, and contribution to our organization.<br>
+                        <span style="font-weight:bold; color:#667eea;">Akrika Technologies Team</span>
+                    </p>
+                </div>
+            </div>
+            <div style="text-align:center; margin-top:24px;">
+                <button class="btn btn-primary" onclick="downloadCertificatePDF()">Download as PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+    
+        function getLocal(key, fallback) { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+        function setLocal(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+        function capitalize(str) { return str ? str.charAt(0).toUpperCase() + str.slice(1) : ''; }
+        function formatDepartment(dept) { return dept ? dept.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : ''; }
+        function formatDate(dateStr) { return dateStr ? new Date(dateStr).toLocaleDateString() : ''; }
+        function showModal(id) { const modal = document.getElementById(id); if (modal) modal.style.display = 'block'; }
+        function hideModal(id) { const modal = document.getElementById(id); if (modal) modal.style.display = 'none'; }
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.classList.add('show'), 100);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode === document.body) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Demo Users Setup
+        (function() {
+            let demoUsers = getLocal('akrika-demo-users', []);
+            if (!demoUsers.find(u => u.username === 'admin@akrika.com')) {
+                demoUsers.push({ username: 'admin@akrika.com', password: 'akrika123', fullName: 'welcome admin' });
+            }
+            if (!demoUsers.find(u => u.username === 'itzvashnavi')) {
+                demoUsers.push({ username: 'itzvashnavi', password: 'itzvashnavi', fullName: 'Vashnavi Demo' });
+            }
+            setLocal('akrika-demo-users', demoUsers);
+        })();
+
+        // Authentication
+        let currentUser = null, authToken = null, currentPage = 1, currentTab = 'dashboard';
+        async function login(username, password) {
+            let demoUsers = getLocal('akrika-demo-users', []);
+            let demoUser = demoUsers.find(u => u.username === username && u.password === password);
+            if (demoUser) {
+                authToken = 'demo-token';
+                currentUser = demoUser;
+                setLocal('authToken', authToken);
+                setLocal('currentUser', currentUser);
+                showApp();
+                return { token: authToken, user: currentUser };
+            }
+            throw new Error('Invalid username or password');
+        }
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            showLogin();
+        }
+        function showLogin() {
+            document.getElementById('login-container').style.display = 'flex';
+            document.getElementById('main-app').style.display = 'none';
+        }
+        function showApp() {
+            document.getElementById('login-container').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            document.getElementById('user-name').textContent = `Welcome, ${currentUser.fullName || currentUser.username}`;
+            showTab(currentTab);
+        }
+        function checkAuth() {
+            const token = getLocal('authToken', null);
+            const user = getLocal('currentUser', null);
+            if (token && user) {
+                authToken = token;
+                currentUser = user;
+                showApp();
+            } else {
+                showLogin();
+            }
+        }
+
+        // Tab Management
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(`showTab('${tabName}')`)) {
+                    btn.classList.add('active');
+                }
+            });
+            currentTab = tabName;
+            switch(tabName) {
+                case 'dashboard': loadDashboard(); break;
+                case 'registration': break;
+                case 'interns': loadInterns(); break;
+                case 'tasks': loadTasks(); break;
+                case 'certificates': loadCertificates(); loadInternsForSelect(); break;
+                case 'messaging': loadInternsForMessaging(); break;
+                case 'analytics': loadAnalytics(); break;
+            }
+        }
+
+        // Dashboard
+        function loadDashboard() {
+            const interns = getLocal('akrika-interns', []);
+            const tasks = getLocal('akrika-tasks', []);
+            const certificates = getLocal('akrika-certificates', []);
+            document.getElementById('total-interns').textContent = interns.length;
+            document.getElementById('active-interns').textContent = interns.filter(i => i.status === 'active').length;
+            document.getElementById('completed-tasks').textContent = tasks.filter(t => t.status === 'completed').length;
+            document.getElementById('certificates-issued').textContent = certificates.length;
+        }
+
+        // Intern Management
+        function loadInterns() {
+            const interns = getLocal('akrika-interns', []);
+            displayInterns(interns);
+        }
+        function displayInterns(interns) {
+            const tableBody = document.getElementById('interns-table');
+            if (!interns.length) {
+                tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#aaa;">No interns found</td></tr>';
+                return;
+            }
+            tableBody.innerHTML = interns.map((intern, idx) => `
+                <tr>
+                    <td>${intern.name}</td>
+                    <td>${intern.email}</td>
+                    <td>${formatDepartment(intern.department)}</td>
+                    <td>${capitalize(intern.level)}</td>
+                    <td>
+                        <div class="progress-bar" style="margin-bottom:6px;">
+                            <div class="progress-fill" style="width: ${intern.progress || 0}%"></div>
+                        </div>
+                        <span>${intern.progress || 0}%</span>
+                        <input type="range" min="0" max="100" value="${intern.progress || 0}" style="width:80px;vertical-align:middle;" onchange="updateInternProgress(${idx}, this.value)">
+                    </td>
+                    <td><span class="status-badge status-${intern.status}">${capitalize(intern.status)}</span></td>
+                    <td>${formatDate(intern.joinDate)}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="editIntern(${idx})">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteIntern(${idx})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        function updateInternProgress(idx, value) {
+            let interns = getLocal('akrika-interns', []);
+            interns[idx].progress = parseInt(value, 10);
+            setLocal('akrika-interns', interns);
+            loadInterns();
+            loadDashboard();
+        }
+        function editIntern(idx) {
+            const interns = getLocal('akrika-interns', []);
+            const intern = interns[idx];
+            const form = document.getElementById('edit-intern-form');
+            if (!form) return showNotification('Edit form not found', 'error');
+            form.elements['internId'].value = idx;
+            form.elements['name'].value = intern.name || '';
+            form.elements['email'].value = intern.email || '';
+            form.elements['phone'].value = intern.phone || '';
+            form.elements['university'].value = intern.university || '';
+            form.elements['department'].value = intern.department || '';
+            form.elements['level'].value = intern.level || '';
+            form.elements['status'].value = intern.status || '';
+            form.elements['skills'].value = intern.skills ? intern.skills.join(', ') : '';
+            showModal('edit-intern-modal');
+        }
+        function deleteIntern(idx) {
+            if (!confirm('Are you sure you want to delete this intern?')) return;
+            let interns = getLocal('akrika-interns', []);
+            interns.splice(idx, 1);
+            setLocal('akrika-interns', interns);
+            showNotification('Intern deleted successfully', 'success');
+            loadInterns();
+            loadDashboard();
+        }
+
+        // Task Management
+        function loadTasks() {
+            const tasks = getLocal('akrika-tasks', []);
+            displayTasks(tasks);
+        }
+        function displayTasks(tasks) {
+            const tableBody = document.getElementById('tasks-table');
+            if (!tasks.length) {
+                tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#aaa;">No tasks found</td></tr>';
+                return;
+            }
+            tableBody.innerHTML = tasks.map((task, idx) => `
+                <tr>
+                    <td>${task.title}</td>
+                    <td>${task.assignedToName || 'Unassigned'}</td>
+                    <td>${formatDepartment(task.department)}</td>
+                    <td>${task.dueDate ? formatDate(task.dueDate) : '-'}</td>
+                    <td><span class="status-badge">${capitalize(task.priority)}</span></td>
+                    <td><span class="status-badge status-${task.status.replace('-', '')}">${task.status.replace('-', ' ')}</span></td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="viewTask(${idx})">View</button>
+                        ${task.status !== 'completed' ? `<button class="btn btn-success" onclick="markTaskComplete(${idx})">Complete</button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+        function markTaskComplete(idx) {
+            let tasks = getLocal('akrika-tasks', []);
+            tasks[idx].status = 'completed';
+            setLocal('akrika-tasks', tasks);
+            showNotification('Task marked as completed', 'success');
+            loadTasks();
+            loadDashboard();
+        }
+
+        // Certificate Management
+        function loadCertificates() {
+            const certificates = getLocal('akrika-certificates', []);
+            displayCertificates(certificates);
+        }
+        function displayCertificates(certificates) {
+            const tableBody = document.getElementById('certificates-table');
+            if (!certificates.length) {
+                tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa;">No certificates found</td></tr>';
+                return;
+            }
+            tableBody.innerHTML = certificates.map((cert, idx) => `
+                <tr>
+                    <td>${cert.internName || 'Unknown'}</td>
+                    <td>${capitalize(cert.type)}</td>
+                    <td>${formatDate(cert.issueDate)}</td>
+                    <td>${cert.certificateId}</td>
+                    <td><span class="status-badge status-${cert.status}">${capitalize(cert.status)}</span></td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="showCertificateTemplateByIndex(${idx})">📄 View</button>
+                        <button class="btn btn-primary" onclick="downloadCertificatePDFByIndex(${idx})">📥 PDF</button>
+                        <button class="btn btn-success" onclick="emailCertificate(${idx})">📧 Email</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        function showCertificateTemplateByIndex(idx) {
+            const certificates = getLocal('akrika-certificates', []);
+            const cert = certificates[idx];
+            if (!cert) return;
+            document.getElementById('cert-name').textContent = cert.internName || '[Intern Name]';
+            document.getElementById('cert-type').textContent = capitalize(cert.type) || '[Internship Type]';
+            document.getElementById('cert-dept').textContent = formatDepartment(cert.department) || '[Department]';
+            document.getElementById('cert-id').textContent = cert.certificateId || '[Certificate ID]';
+            document.getElementById('cert-date').textContent = formatDate(cert.issueDate) || '[Issue Date]';
+            document.getElementById('cert-status').textContent = capitalize(cert.status) || '[Status]';
+            showModal('certificate-template-modal');
+        }
+        function downloadCertificatePDFByIndex(idx) {
+            showCertificateTemplateByIndex(idx);
+            setTimeout(function() {
+                const element = document.getElementById('certificate-preview');
+                const opt = {
+                    margin: 0.5,
+                    filename: 'Akrika-Certificate.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+                };
+                html2pdf().set(opt).from(element).save();
+            }, 300);
+        }
+        function emailCertificate(idx) {
+            const certificates = getLocal('akrika-certificates', []);
+            const cert = certificates[idx];
+            if (!cert) {
+                showNotification('Certificate not found', 'error');
+                return;
+            }
+            const subject = `Your Certificate from Akrika Technologies (${cert.certificateId})`;
+            const content = `
+Dear ${cert.internName},
+
+Congratulations! Your certificate (${cert.certificateId}) for ${capitalize(cert.type)} is ready.
+
+Issue Date: ${formatDate(cert.issueDate)}
+Status: ${capitalize(cert.status)}
+
+Best regards,
+Akrika Technologies Team
+            `;
+            document.getElementById('msg-subject').value = subject;
+            document.getElementById('msg-content').value = content;
+            showNotification('Certificate details set for email. You can now send the message.', 'success');
+        }
+
+        // Message Templates
+        const messageTemplates = {
+            welcome: {
+                subject: 'Welcome to Akrika Technologies Internship Program!',
+                content: `Dear Intern,
+
+Welcome to Akrika Technologies! We are excited to have you join our internship program.
+
+During your time with us, you will:
+- Work on real-world projects
+- Learn from experienced professionals
+- Develop valuable skills in your chosen field
+- Build a strong foundation for your career
+
+Please check your tasks regularly and don't hesitate to reach out if you have any questions.
+
+Best regards,
+Akrika Technologies Team`
+            },
+            task: {
+                subject: 'New Task Assignment',
+                content: `Dear Intern,
+
+You have been assigned a new task. Please check your dashboard for details.
+
+Task details:
+- Due date and requirements are specified in your task panel
+- Please submit your work before the deadline
+- Feel free to ask questions if you need clarification
+
+Good luck!
+
+Best regards,
+Akrika Technologies Team`
+            },
+            certificate: {
+                subject: 'Your Certificate is Ready! 🎓',
+                content: `Dear Intern,
+
+Congratulations! Your certificate has been generated and is ready for download.
+
+You can access your certificate from the intern portal or download it from the link provided.
+
+Thank you for your dedication and hard work during the internship program.
+
+Best regards,
+Akrika Technologies Team`
+            }
+        };
+        function useTemplate(templateName) {
+            const template = messageTemplates[templateName];
+            if (template) {
+                document.getElementById('msg-subject').value = template.subject;
+                document.getElementById('msg-content').value = template.content;
+            }
+        }
+
+        // Form Handlers
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('login-error');
+            const loginBtn = document.getElementById('login-btn-text');
+            const loginLoading = document.getElementById('login-loading');
+            loginBtn.style.display = 'none';
+            loginLoading.style.display = 'inline-block';
+            errorDiv.style.display = 'none';
+            try {
+                await login(username, password);
+                showNotification('Login successful', 'success');
+            } catch (error) {
+                errorDiv.textContent = error.message;
+                errorDiv.style.display = 'block';
+            } finally {
+                loginBtn.style.display = 'inline-block';
+                loginLoading.style.display = 'none';
+            }
+        });
+
+        document.getElementById('registration-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                university: document.getElementById('university').value,
+                department: document.getElementById('department').value,
+                level: document.getElementById('internshipLevel').value,
+                skills: document.getElementById('skills').value
+                    ? document.getElementById('skills').value.split(',').map(s => s.trim())
+                    : [],
+                expectations: document.getElementById('expectations').value,
+                status: 'active',
+                joinDate: new Date().toISOString()
+            };
+            let interns = getLocal('akrika-interns', []);
+            interns.push(data);
+            setLocal('akrika-interns', interns);
+            showNotification('Intern registered successfully', 'success');
+            e.target.reset();
+            loadInterns();
+            loadDashboard();
+            loadInternsForSelect();
+        });
+
+        document.getElementById('add-intern-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            data.status = 'active';
+            data.joinDate = new Date().toISOString();
+            if (data.skills) {
+                data.skills = data.skills.split(',').map(skill => skill.trim());
+            } else {
+                data.skills = [];
+            }
+            let interns = getLocal('akrika-interns', []);
+            interns.push(data);
+            setLocal('akrika-interns', interns);
+            showNotification('Intern added successfully', 'success');
+            hideModal('add-intern-modal');
+            loadInterns();
+            loadDashboard();
+            loadInternsForSelect();
+
+            // Prepare welcome email for Messaging tab
+            document.getElementById('msg-subject').value = messageTemplates.welcome.subject;
+            document.getElementById('msg-content').value = `Dear ${data.name},\n\n${messageTemplates.welcome.content}`;
+            showNotification('Welcome email prepared. You can send it from the Messaging tab.', 'info');
+        });
+
+        document.getElementById('add-task-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            data.status = 'pending';
+            data.assignedToName = document.getElementById('task-assign-select').selectedOptions[0]?.text.split(' - ')[0] || '';
+            let tasks = getLocal('akrika-tasks', []);
+            tasks.push(data);
+            setLocal('akrika-tasks', tasks);
+            showNotification('Task created successfully', 'success');
+            hideModal('add-task-modal');
+            loadTasks();
+            loadDashboard();
+        });
+
+        document.getElementById('edit-intern-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            if (data.skills) {
+                data.skills = data.skills.split(',').map(skill => skill.trim());
+            } else {
+                data.skills = [];
+            }
+            let interns = getLocal('akrika-interns', []);
+            const idx = parseInt(data.internId, 10);
+            if (!isNaN(idx) && interns[idx]) {
+                interns[idx] = { ...interns[idx], ...data };
+                setLocal('akrika-interns', interns);
+                showNotification('Intern updated successfully', 'success');
+                hideModal('edit-intern-modal');
+                loadInterns();
+                loadDashboard();
+                loadInternsForSelect();
+            } else {
+                showNotification('Error updating intern: Invalid intern ID.', 'error');
+            }
+        });
+
+        // --- Refresh Buttons ---
+
+function refreshInterns() {
+    loadInterns();
+    showNotification('Interns list refreshed.', 'info');
+}
+
+function refreshTasks() {
+    loadTasks();
+    showNotification('Tasks list refreshed.', 'info');
+}
+
+function refreshCertificates() {
+    loadCertificates();
+    showNotification('Certificates list refreshed.', 'info');
+}
+
+// --- Analytics & Reports ---
+
+function loadAnalytics() {
+    const interns = getLocal('akrika-interns', []);
+    const tasks = getLocal('akrika-tasks', []);
+    const certificates = getLocal('akrika-certificates', []);
+    // Completion Rate
+    const completionRate = tasks.length ? Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100) : 0;
+    document.getElementById('completion-rate').textContent = completionRate + '%';
+    // Avg Performance (simulate)
+    document.getElementById('avg-performance').textContent = Math.round(Math.random() * 100);
+    // Avg Duration (simulate)
+    document.getElementById('avg-duration').textContent = Math.round(Math.random() * 60);
+    // Satisfaction Rate (simulate)
+    document.getElementById('satisfaction-rate').textContent = Math.round(Math.random() * 100) + '%';
+    // Department Chart
+    renderDepartmentChart([
+        { _id: 'web-development', count: interns.filter(i => i.department === 'web-development').length },
+        { _id: 'mobile-development', count: interns.filter(i => i.department === 'mobile-development').length },
+        { _id: 'data-science', count: interns.filter(i => i.department === 'data-science').length },
+        { _id: 'ui-ux', count: interns.filter(i => i.department === 'ui-ux').length },
+        { _id: 'digital-marketing', count: interns.filter(i => i.department === 'digital-marketing').length }
+    ]);
+    // Monthly Chart (simulate)
+    renderMonthlyChart([
+        { _id: { month: '01', year: '2025' }, count: Math.floor(Math.random() * 10) },
+        { _id: { month: '02', year: '2025' }, count: Math.floor(Math.random() * 10) },
+        { _id: { month: '03', year: '2025' }, count: Math.floor(Math.random() * 10) },
+        { _id: { month: '04', year: '2025' }, count: Math.floor(Math.random() * 10) }
+    ]);
+}
+
+function renderDepartmentChart(departmentStats) {
+    const chartContainer = document.getElementById('department-chart');
+    if (!chartContainer) return;
+    if (!departmentStats || !departmentStats.length) {
+        chartContainer.innerHTML = '<p style="text-align:center;color:#aaa;">No data available</p>';
+        return;
+    }
+    const maxCount = Math.max(...departmentStats.map(d => d.count));
+    const colors = ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe'];
+    chartContainer.innerHTML = departmentStats.map((dept, index) => {
+        const height = (dept.count / (maxCount || 1)) * 100;
+        return `
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 5px;">
+                <div style="background: ${colors[index % colors.length]}; height: ${height}%; width: 40px; border-radius: 5px; min-height: 20px;"></div>
+                <small style="transform: rotate(-45deg); font-size: 10px;">${formatDepartment(dept._id)}</small>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderMonthlyChart(monthlyProgress) {
+    const chartContainer = document.getElementById('monthly-chart');
+    if (!chartContainer) return;
+    if (!monthlyProgress || !monthlyProgress.length) {
+        chartContainer.innerHTML = '<p style="text-align:center;color:#aaa;">No data available</p>';
+        return;
+    }
+    const maxCount = Math.max(...monthlyProgress.map(m => m.count));
+    chartContainer.innerHTML = monthlyProgress.map(month => {
+        const height = (month.count / (maxCount || 1)) * 100;
+        return `
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 5px;">
+                <div style="background: linear-gradient(to top, #667eea, #764ba2); height: ${height}%; width: 20px; border-radius: 3px; min-height: 10px;"></div>
+                <small style="font-size: 10px;">${month._id.month}/${month._id.year}</small>
+            </div>
+        `;
+    }).join('');
+}
+
+// --- Reports ---
+function generateReport(type) {
+    let report = '';
+    if (type === 'performance') {
+        report = 'Performance Report:\n\n' + JSON.stringify(getLocal('akrika-interns', []), null, 2);
+    } else if (type === 'progress') {
+        report = 'Progress Report:\n\n' + JSON.stringify(getLocal('akrika-interns', []).map(i => ({ name: i.name, progress: i.progress || 0 })), null, 2);
+    } else if (type === 'tasks') {
+        report = 'Task Completion Report:\n\n' + JSON.stringify(getLocal('akrika-tasks', []), null, 2);
+    } else if (type === 'communication') {
+        report = 'Communication Log:\n\n(No communication log implemented)';
+    }
+    // Show as downloadable text file
+    const blob = new Blob([report], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${type}-report.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showNotification('Report generated and downloaded.', 'success');
+}
+
+function exportAllData() {
+    const allData = {
+        interns: getLocal('akrika-interns', []),
+        tasks: getLocal('akrika-tasks', []),
+        certificates: getLocal('akrika-certificates', [])
+    };
+    const blob = new Blob([JSON.stringify(allData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'akrika-intern-dashboard-data.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showNotification('All data exported as JSON.', 'success');
+}
+    </script>
+</body>
+</html>
